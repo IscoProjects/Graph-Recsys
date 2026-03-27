@@ -46,6 +46,12 @@ if "graph_data" not in st.session_state:
 if "context_data" not in st.session_state:
     st.session_state.context_data = None
 
+if "is_generating" not in st.session_state:
+    st.session_state.is_generating = False
+
+if "current_response" not in st.session_state:
+    st.session_state.current_response = None
+
 with st.sidebar:
     st.markdown("""
     <div style="padding: 1.2rem 0 0.8rem 0;">
@@ -147,40 +153,72 @@ for message in st.session_state.messages:
     with st.chat_message(message["role"]):
         st.markdown(message["content"])
 
-# Lógica de entrada de usuario
-if prompt := st.chat_input("Escribe tu consulta aquí..."):
-    # 1. Mostrar y guardar mensaje del usuario
-    st.session_state.messages.append({"role": "user", "content": prompt})
-    with st.chat_message("user"):
-        st.markdown(prompt)
+## -----------------------------
+# BLOQUE DE GENERACIÓN (CONTROLADO)
+# -----------------------------
+if st.session_state.is_generating:
 
-    # 2. Generar respuesta
     with st.chat_message("assistant"):
+        placeholder = st.empty()
+
         with st.spinner("Consultando el grafo y preparando la respuesta..."):
             try:
-                # Llamada a tu lógica modular en core/logic.py
-                resultado = smart_search(prompt)
-                respuesta = resultado["response"]
-                # Renderizar la respuesta inmediatamente
-                st.markdown(respuesta)
+                # Última pregunta del usuario
+                last_user_message = st.session_state.messages[-1]["content"]
 
-                # Guardar en el historial (session_state) para que persista en el próximo rerun
+                resultado = smart_search(last_user_message)
+                respuesta = resultado["response"]
+
+                # Mostrar respuesta SOLO cuando esté lista
+                placeholder.markdown(respuesta)
+
+                # Guardar en historial
                 st.session_state.messages.append({
                     "role": "assistant",
                     "content": respuesta
                 })
 
+                # Guardar datos del grafo
                 st.session_state.graph_data = ({
                     "nodes": resultado["nodes"],
                     "edges": resultado["edges"]
                 } if resultado.get("nodes") else None)
+
+                # Guardar contexto
                 st.session_state.context_data = (resultado["used_context"] if
                                                  resultado.get("used_context")
                                                  else None)
 
             except Exception as e:
-                error_msg = f"⚠️  Error al procesar la consulta: `{str(e)}`"
-                st.error(error_msg)
+                placeholder.error(
+                    f"⚠️ Error al procesar la consulta: {str(e)}")
+
+        # Finalizar generación
+        st.session_state.is_generating = False
+        st.session_state.current_response = None
+
+        # 🔥 Rerun limpio (clave)
+        st.rerun()
+
+# -----------------------------
+# INPUT DEL USUARIO
+# -----------------------------
+if not st.session_state.is_generating:
+    if prompt := st.chat_input("Escribe tu consulta aquí..."):
+
+        # 🔥 Limpiar estado visual previo (evita “arrastre” de datos)
+        st.session_state.graph_data = None
+        st.session_state.context_data = None
+
+        # Guardar mensaje del usuario
+        st.session_state.messages.append({"role": "user", "content": prompt})
+
+        # Activar generación
+        st.session_state.is_generating = True
+        st.session_state.current_response = None
+
+        # 🔥 Rerun para iniciar ciclo limpio
+        st.rerun()
 
 if st.session_state.graph_data:
     st.session_state.graph_expanded = True

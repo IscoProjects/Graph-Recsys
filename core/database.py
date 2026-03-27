@@ -7,7 +7,7 @@ from core.config import *
 
 # Inicialización de clientes básicos
 driver = GraphDatabase.driver(NEO4J_URI, auth=(NEO4J_USERNAME, NEO4J_PASSWORD))
-client = OpenAI(api_key=OP_API_KEY)
+client = OpenAI(api_key=OPEN_API_KEY)
 
 # Inicialización de componentes de IA
 embedder = OpenAIEmbeddings(model="text-embedding-3-small")

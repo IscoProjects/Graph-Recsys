@@ -7,9 +7,8 @@ def smart_search(user_query):
     strategy = decision['strategy']
     query_text = decision.get('query_text', user_query)
 
-    # print("Smart search")
-    # print(strategy)
-    # generated_cypher = "N/A"
+    print(strategy)
+    print(query_text)
 
     if strategy == "OUT_OF_SCOPE":
         return {
@@ -29,10 +28,7 @@ def smart_search(user_query):
         retriever = text2cypher_retriever
         current_template = graph_analysis_template
         search_kwargs = {}
-        # Capturar el código cypher generado por el LLM
-        # raw_result = retriever.get_search_results(query_text=query_text)
-        # generated_cypher = raw_result.metadata['cypher']
-        # print(generated_cypher)
+
     else:
         retriever = hybrid_retriever
         current_template = hybrid_template
