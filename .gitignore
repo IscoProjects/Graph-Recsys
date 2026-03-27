@@ -1,0 +1,56 @@
+# =========================
+# Entornos virtuales
+# =========================
+graph_venv/
+
+# =========================
+# Variables de entorno (CRÍTICO)
+# =========================
+.env
+
+# =========================
+# Archivo de prueba
+# =========================
+core/test.py
+
+# =========================
+# Python
+# =========================
+core/__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# =========================
+# Jupyter / notebooks
+# =========================
+.ipynb_checkpoints/
+core/.ipynb_checkpoints/
+
+# =========================
+# Archivos de sistema
+# =========================
+.DS_Store
+Thumbs.db
+
+# =========================
+# Archivos de prueba
+# =========================
+test.py
+core/test.py
+
+# =========================
+# Logs
+# =========================
+*.log
+
+# =========================
+# Archivos temporales
+# =========================
+*.tmp
+*.swp
+
+# =========================
+# Neo4j dumps (opcional)
+# =========================
+data/neo4j/dump/
